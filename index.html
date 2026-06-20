@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPORTIFOOD - Restaurant Sportif International</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; }
+
+        .search-container { background: linear-gradient(135deg, #e74c3c, #c0392b); padding: 1rem 2rem; position: fixed; top: 70px; width: 100%; z-index: 999; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .search-box { max-width: 600px; margin: 0 auto; display: flex; gap: 10px; }
+        .search-box input { flex: 1; padding: 0.8rem 1.5rem; border: none; border-radius: 50px; font-size: 1rem; outline: none; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .search-box button { background: #2c3e50; color: white; border: none; padding: 0.8rem 2rem; border-radius: 50px; cursor: pointer; font-weight: bold; transition: background 0.3s; white-space: nowrap; }
+        .search-box button:hover { background: #1a252f; }
+        .no-results { text-align: center; padding: 2rem; color: #e74c3c; font-size: 1.2rem; display: none; }
+        .search-highlight { animation: highlightPulse 1s ease; }
+        @keyframes highlightPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); } 50% { box-shadow: 0 0 0 15px rgba(231, 76, 60, 0); } }
+
+        nav { background: linear-gradient(135deg, #1a1a1a, #2c3e50); padding: 1rem 2rem; position: fixed; width: 100%; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { color: #fff; font-size: 1.8rem; font-weight: bold; text-decoration: none; display: flex; align-items: center; }
+        .logo i { margin-right: 10px; color: #e74c3c; }
+        .nav-links { display: flex; list-style: none; gap: 1.5rem; align-items: center; }
+        .nav-links a { color: #fff; text-decoration: none; font-size: 1.1rem; transition: color 0.3s; position: relative; }
+        .nav-links a:hover { color: #e74c3c; }
+        .nav-links a::after { content: ''; position: absolute; width: 0; height: 2px; bottom: -5px; left: 0; background-color: #e74c3c; transition: width 0.3s; }
+        .nav-links a:hover::after { width: 100%; }
+        .shop-nav-btn { background: #f39c12; color: #fff !important; padding: 0.5rem 1.2rem !important; border-radius: 50px; font-weight: bold; transition: all 0.3s !important; animation: glow 2s infinite; }
+        .shop-nav-btn:hover { background: #e67e22 !important; color: #fff !important; transform: translateY(-2px); }
+        .shop-nav-btn::after { display: none !important; }
+        @keyframes glow { 0%, 100% { box-shadow: 0 0 5px rgba(243, 156, 18, 0.5); } 50% { box-shadow: 0 0 20px rgba(243, 156, 18, 0.8); } }
+        .hamburger { display: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+
+        .whatsapp-float { position: fixed; bottom: 30px; right: 30px; background: #25D366; color: white; width: 60px; height: 60px; border-radius: 50%; text-align: center; font-size: 30px; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4); z-index: 1000; display: flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.3s ease; animation: pulse 2s infinite; }
+        .whatsapp-float:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(37, 211, 102, 0.6); }
+        .shop-float { position: fixed; bottom: 110px; right: 30px; background: #f39c12; color: white; width: 60px; height: 60px; border-radius: 50%; text-align: center; font-size: 28px; box-shadow: 0 4px 15px rgba(243, 156, 18, 0.4); z-index: 1000; display: flex; align-items: center; justify-content: center; text-decoration: none; transition: all 0.3s ease; animation: pulseShop 2s infinite; }
+        .shop-float:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(243, 156, 18, 0.6); }
+        @keyframes pulseShop { 0% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(243, 156, 18, 0); } 100% { box-shadow: 0 0 0 0 rgba(243, 156, 18, 0); } }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); } }
+        .whatsapp-tooltip, .shop-tooltip { position: absolute; right: 70px; background: white; color: #333; padding: 8px 15px; border-radius: 20px; font-size: 14px; white-space: nowrap; box-shadow: 0 2px 10px rgba(0,0,0,0.1); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+        .whatsapp-float:hover .whatsapp-tooltip, .shop-float:hover .shop-tooltip { opacity: 1; }
+
+        .hero { height: 100vh; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80'); background-size: cover; background-position: center; background-attachment: fixed; display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; padding: 0 20px; }
+        .hero-content { max-width: 800px; }
+        .hero h1 { font-size: 4rem; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 2px; }
+        .hero .slogan { font-size: 2rem; font-weight: bold; margin-bottom: 1.5rem; color: #f39c12; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); animation: fadeInUp 1s ease; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .hero p { font-size: 1.5rem; margin-bottom: 2rem; color: #ecf0f1; }
+        .hero-buttons { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+        .cta-button { display: inline-block; padding: 1rem 2rem; text-decoration: none; border-radius: 50px; font-size: 1.2rem; font-weight: bold; transition: transform 0.3s, box-shadow 0.3s; }
+        .cta-button { background: #e74c3c; color: #fff; }
+        .cta-button:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(231, 76, 60, 0.3); }
+        .cta-button.whatsapp-btn { background: #25D366; }
+        .cta-button.whatsapp-btn:hover { box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3); }
+        .cta-button.shop-btn { background: #f39c12; animation: glow 2s infinite; }
+        .cta-button.shop-btn:hover { background: #e67e22; box-shadow: 0 10px 20px rgba(243, 156, 18, 0.4); }
+
+        .online-shop { padding: 80px 20px; background: linear-gradient(135deg, #1a1a1a, #2c3e50); color: white; text-align: center; }
+        .shop-container { max-width: 900px; margin: 0 auto; }
+        .shop-container h2 { font-size: 2.5rem; margin-bottom: 1rem; color: #f39c12; }
+        .shop-container p { font-size: 1.2rem; margin-bottom: 2rem; color: #ecf0f1; }
+        .shop-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-bottom: 3rem; }
+        .shop-feature { background: rgba(255,255,255,0.1); padding: 2rem; border-radius: 10px; transition: transform 0.3s; }
+        .shop-feature:hover { transform: translateY(-5px); }
+        .shop-feature i { font-size: 3rem; color: #f39c12; margin-bottom: 1rem; }
+        .shop-feature h3 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .shop-button { display: inline-block; background: #f39c12; color: #fff; padding: 1.2rem 3rem; text-decoration: none; border-radius: 50px; font-size: 1.3rem; font-weight: bold; transition: all 0.3s; border: 2px solid #f39c12; }
+        .shop-button:hover { background: transparent; color: #f39c12; transform: translateY(-3px); box-shadow: 0 10px 30px rgba(243, 156, 18, 0.3); }
+
+        .about { padding: 100px 20px; background: #f9f9f9; }
+        .about-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+        .about-text h2 { font-size: 2.5rem; margin-bottom: 1.5rem; color: #2c3e50; }
+        .about-text .slogan-highlight { font-size: 1.8rem; font-weight: bold; color: #f39c12; margin-bottom: 1.5rem; font-style: italic; }
+        .about-text p { font-size: 1.1rem; margin-bottom: 1rem; color: #666; }
+        .about-image img { width: 100%; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+
+        .menu { padding: 120px 20px 100px; background: #fff; }
+        .menu h2 { text-align: center; font-size: 2.5rem; margin-bottom: 1rem; color: #2c3e50; }
+        .menu-subtitle { text-align: center; font-size: 1.2rem; color: #e74c3c; margin-bottom: 1rem; font-weight: bold; }
+        .menu-slogan { text-align: center; font-size: 1.8rem; font-weight: bold; color: #f39c12; margin-bottom: 3rem; font-style: italic; }
+        .menu-category { margin-bottom: 4rem; }
+        .menu-category h3 { font-size: 2rem; color: #2c3e50; margin-bottom: 2rem; padding-bottom: 0.5rem; border-bottom: 3px solid #e74c3c; display: inline-block; }
+        .menu-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.2rem; }
+        .menu-card { background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; }
+        .menu-card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.2); }
+        .menu-card.hidden { display: none; }
+        .menu-card img { width: 100%; height: 160px; object-fit: cover; }
+        .menu-card-content { padding: 1rem; }
+        .menu-card h4 { font-size: 1.1rem; margin-bottom: 0.3rem; color: #2c3e50; }
+        .menu-card .price { color: #e74c3c; font-size: 1.1rem; font-weight: bold; }
+        .menu-card .origin { color: #7f8c8d; font-style: italic; margin: 0.3rem 0; display: flex; align-items: center; font-size: 0.85rem; }
+        .menu-card .origin i { margin-right: 5px; }
+        .menu-card .description { color: #666; margin: 0.3rem 0; line-height: 1.4; font-size: 0.85rem; }
+        .proteine-badge { display: inline-block; background: #e74c3c; color: white; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.75rem; margin-left: 5px; }
+        .energy-badge { display: inline-block; background: #f39c12; color: white; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.75rem; margin-left: 5px; }
+        .creatine-badge { display: inline-block; background: #8e44ad; color: white; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.75rem; margin-left: 5px; }
+        .veggie-badge { display: inline-block; background: #27ae60; color: white; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.75rem; margin-left: 5px; }
+        .fresh-badge { display: inline-block; background: #3498db; color: white; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 0.75rem; margin-left: 5px; }
+        .card-buttons { display: flex; gap: 0.4rem; margin-top: 0.6rem; flex-wrap: wrap; }
+        .order-btn, .buy-btn { display: inline-block; padding: 0.4rem 0.8rem; text-decoration: none; border-radius: 25px; font-size: 0.8rem; transition: background 0.3s, transform 0.3s; flex: 1; text-align: center; min-width: 90px; color: white; }
+        .order-btn { background: #25D366; }
+        .order-btn:hover { background: #1fb954; transform: translateY(-2px); }
+        .buy-btn { background: #f39c12; }
+        .buy-btn:hover { background: #e67e22; transform: translateY(-2px); }
+        .order-btn i, .buy-btn i { margin-right: 4px; }
+
+        .gallery { padding: 100px 20px; background: #f9f9f9; }
+        .gallery h2 { text-align: center; font-size: 2.5rem; margin-bottom: 3rem; color: #2c3e50; }
+        .gallery-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+        .gallery-grid img { width: 100%; height: 250px; object-fit: cover; border-radius: 10px; transition: transform 0.3s; }
+        .gallery-grid img:hover { transform: scale(1.05); }
+
+        .contact { padding: 100px 20px; background: #fff; }
+        .contact-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+        .contact-info h2 { font-size: 2.5rem; margin-bottom: 1.5rem; color: #2c3e50; }
+        .contact-details { margin-top: 2rem; }
+        .contact-details p { margin-bottom: 1rem; font-size: 1.1rem; }
+        .contact-details i { color: #e74c3c; margin-right: 10px; width: 20px; }
+        .contact-buttons { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+        .whatsapp-contact-btn, .shop-contact-btn { display: inline-block; padding: 1rem 2rem; text-decoration: none; border-radius: 50px; font-size: 1.1rem; font-weight: bold; transition: transform 0.3s, box-shadow 0.3s; }
+        .whatsapp-contact-btn { background: #25D366; color: white; }
+        .whatsapp-contact-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3); }
+        .shop-contact-btn { background: #f39c12; color: white; }
+        .shop-contact-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(243, 156, 18, 0.3); }
+        .whatsapp-contact-btn i, .shop-contact-btn i { margin-right: 10px; color: white; }
+        .contact-form input, .contact-form textarea { width: 100%; padding: 1rem; margin-bottom: 1rem; border: 2px solid #ddd; border-radius: 5px; font-size: 1rem; font-family: inherit; }
+        .contact-form textarea { height: 150px; resize: vertical; }
+        .contact-form button { background: #e74c3c; color: #fff; border: none; padding: 1rem 2rem; font-size: 1.1rem; font-weight: bold; border-radius: 5px; cursor: pointer; transition: background 0.3s; }
+        .contact-form button:hover { background: #c0392b; }
+
+        footer { background: #1a1a1a; color: #fff; text-align: center; padding: 2rem; }
+        .footer-slogan { font-size: 1.5rem; font-weight: bold; color: #f39c12; margin-bottom: 1rem; }
+        .footer-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .footer-links a { color: #f39c12; text-decoration: none; font-weight: bold; transition: color 0.3s; }
+        .footer-links a:hover { color: #e67e22; }
+        .social-links { margin-bottom: 1rem; }
+        .social-links a { color: #fff; margin: 0 10px; font-size: 1.5rem; transition: color 0.3s; }
+        .social-links a:hover { color: #e74c3c; }
+
+        @media (max-width: 768px) {
+            .search-container { top: 60px; padding: 0.8rem 1rem; }
+            .search-box { flex-direction: column; }
+            .menu { padding-top: 140px; }
+            .hamburger { display: block; }
+            .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; background: #1a1a1a; flex-direction: column; text-align: center; padding: 1rem; }
+            .nav-links.active { display: flex; }
+            .hero h1 { font-size: 2.5rem; }
+            .hero .slogan { font-size: 1.5rem; }
+            .hero p { font-size: 1.2rem; }
+            .about-container, .contact-container { grid-template-columns: 1fr; }
+            .cta-button { display: block; margin: 10px auto; width: 80%; }
+            .hero-buttons { flex-direction: column; }
+            .card-buttons { flex-direction: column; }
+            .contact-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-container">
+            <a href="#home" class="logo"><i class="fas fa-dumbbell"></i> SPORTIFOOD</a>
+            <div class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">Accueil</a></li>
+                <li><a href="#about">À propos</a></li>
+                <li><a href="#menu">Menu</a></li>
+                <li><a href="#gallery">Galerie</a></li>
+                <li><a href="#shop">Boutique</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><a href="https://www.sportifood.com" target="_blank" class="shop-nav-btn"><i class="fas fa-shopping-cart"></i> Commander</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="search-container">
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Rechercher : Whey, Créatine, BCAA, Power Bowl...">
+            <button onclick="searchMenu()"><i class="fas fa-search"></i> Rechercher</button>
+        </div>
+    </div>
+
+    <a href="https://www.sportifood.com" target="_blank" class="shop-float"><i class="fas fa-shopping-bag"></i><span class="shop-tooltip">Boutique SPORTIFOOD</span></a>
+    <a href="https://wa.me/24107773881?text=Bonjour%20SPORTIFOOD%20!" class="whatsapp-float" target="_blank"><i class="fab fa-whatsapp"></i><span class="whatsapp-tooltip">Commander sur WhatsApp</span></a>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1><i class="fas fa-dumbbell"></i> SPORTIFOOD</h1>
+            <div class="slogan">"Un plat, une nouvelle énergie"</div>
+            <p>La nutrition sportive qui booste vos performances</p>
+            <div class="hero-buttons">
+                <a href="#menu" class="cta-button"><i class="fas fa-fire"></i> Découvrir Notre Menu</a>
+                <a href="https://www.sportifood.com" target="_blank" class="cta-button shop-btn"><i class="fas fa-shopping-cart"></i> Commander en Ligne</a>
+                <a href="https://wa.me/24107773881?text=Bonjour%20SPORTIFOOD%20!" class="cta-button whatsapp-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="shop" class="online-shop">
+        <div class="shop-container">
+            <h2><i class="fas fa-shopping-cart"></i> Boutique SPORTIFOOD</h2>
+            <p>Commandez vos plats, protéines et suppléments en ligne !</p>
+            <div class="shop-features">
+                <div class="shop-feature"><i class="fas fa-motorcycle"></i><h3>Livraison Rapide</h3><p>30-45 minutes</p></div>
+                <div class="shop-feature"><i class="fas fa-credit-card"></i><h3>Paiement Sécurisé</h3><p>CB, PayPal, Mobile Money</p></div>
+                <div class="shop-feature"><i class="fas fa-clock"></i><h3>24h/24 - 7j/7</h3><p>Commandez quand vous voulez</p></div>
+                <div class="shop-feature"><i class="fas fa-tag"></i><h3>Promotions</h3><p>Offres exclusives</p></div>
+            </div>
+            <a href="https://www.sportifood.com" target="_blank" class="shop-button"><i class="fas fa-shopping-cart"></i> Accéder à la Boutique</a>
+            <p style="margin-top:1rem;font-size:0.9rem;color:#bdc3c7;">www.sportifood.com</p>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <div class="about-container">
+            <div class="about-text">
+                <h2><i class="fas fa-dumbbell"></i> Notre Histoire</h2>
+                <div class="slogan-highlight">"Un plat, une nouvelle énergie"</div>
+                <p>SPORTIFOOD est le premier restaurant fusion alliant nutrition sportive et cuisine du monde. Depuis 2018, nous proposons des plats sains, protéinés et des suppléments pour les sportifs.</p>
+                <p>Chaque plat est conçu par des nutritionnistes. Retrouvez aussi nos protéines Whey, Créatine et BCAA. Commandez sur <a href="https://www.sportifood.com" target="_blank" style="color:#f39c12;font-weight:bold;">www.sportifood.com</a></p>
+            </div>
+            <div class="about-image"><img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&h=400&fit=crop" alt="Sportif"></div>
+        </div>
+    </section>
+
+    <section id="menu" class="menu">
+        <h2><i class="fas fa-dumbbell"></i> Menu Sportif International</h2>
+        <p class="menu-subtitle">Plats, protéines et suppléments pour athlètes</p>
+        <p class="menu-slogan">"Un plat, une nouvelle énergie"</p>
+        <p class="no-results" id="noResults">❌ Aucun résultat trouvé. Essayez un autre terme.</p>
+
+        <!-- ==================== SUPPLÉMENTS - PROTÉINES & CRÉATINE ==================== -->
+        <div class="menu-category"><h3><i class="fas fa-flask"></i> 🧪 Suppléments - Protéines & Créatine</h3><div class="menu-grid">
+
+            <div class="menu-card" data-name="Whey Protéine Isolat Vanille Chocolat Fraise Muscle"><img src="R1.jpg" alt="Photo de Garba" class="image-plat"><div class="menu-card-content"><h4>Whey Isolat <span class="proteine-badge">90% Protéine</span></h4><p class="description">Protéine de lactosérum isolat pure. Saveurs : Vanille, Chocolat, Fraise</p><p class="price">39.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Whey%20Isolat%2039.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Whey Concentré Protéine Lactosérum Standard"><img src="R2.jpg" alt="Photo de Garba" class="image-plat"><div class="menu-card-content"><h4>Whey Concentré <span class="proteine-badge">80% Protéine</span></h4><p class="description">Protéine de lactosérum concentrée. Idéal prise de masse</p><p class="price">29.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Whey%20Concentré%2029.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Créatine Monohydrate Pure Force Performance Musculation"><img src="R3.jpg" alt="Photo de Garba" class="image-plat"><div class="menu-card-content"><h4>Créatine Monohydrate <span class="creatine-badge">Pure</span></h4><p class="description">Créatine 100% pure pour force et performance. 500g</p><p class="price">24.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Créatine%20Monohydrate%2024.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Créatine Creapure Allemagne Qualité Supérieure"><img src="R4.jpg" alt="Photo de Garba" class="image-plat"><div class="menu-card-content"><h4>Créatine Creapure® <span class="creatine-badge">Premium</span></h4><p class="description">Créatine allemande Creapure®, qualité pharmaceutique. 300g</p><p class="price">34.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Créatine%20Creapure%2034.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="BCAA Acides Aminés Branched Chain Récupération"><img src="R5.jpg" alt="Photo de Garba" class="image-plat"><div class="menu-card-content"><h4>BCAA 8:1:1 <span class="creatine-badge">Récupération</span></h4><p class="description">Acides aminés ramifiés. Ratio optimal 8:1:1. Saveur pastèque</p><p class="price">27.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=BCAA%208:1:1%2027.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Pre-Workout Boost Énergie Caféine Performance"><img src="R6.jpg" alt="Photo de Garba" class="image-plat"><div class="menu-card-content"><h4>Pre-Workout <span class="energy-badge">Explosif</span></h4><p class="description">Booster pré-entraînement, caféine, bêta-alanine. Saveur fruits rouges</p><p class="price">32.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Pre-Workout%2032.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Protéine Végétale Pois Riz Vegan Bio"><img src="R7.jpg" alt="Photo de Garba" class="image-plat"><div class="menu-card-content"><h4>Protéine Végétale <span class="veggie-badge">Végan</span></h4><p class="description">Protéine pois + riz bio. Sans lactose, sans gluten</p><p class="price">34.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Protéine%20Végétale%2034.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Gainer Masse Protéine Glucides Prise Poids"><img src="R8.jpg" alt="Photo de Garba" class="image-plat"><div class="menu-card-content"><h4>Mass Gainer <span class="proteine-badge">+1200 kcal</span></h4><p class="description">Gainer protéines + glucides. Prise de masse rapide. Saveur chocolat</p><p class="price">44.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Mass%20Gainer%2044.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+        </div></div>
+
+        <!-- ==================== PLATS PROTÉINÉS ==================== -->
+        <div class="menu-category"><h3><i class="fas fa-dumbbell"></i> 💪 Plats Protéinés - Prise de Masse</h3><div class="menu-grid">
+
+            <div class="menu-card" data-name="Power Bowl Poulet Riz Avocat Oeuf Protéine Masse"><img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop" alt="Power Bowl"><div class="menu-card-content"><h4>Power Bowl <span class="proteine-badge">45g Protéine</span></h4><p class="description">Poulet grillé, riz complet, avocat, œuf</p><p class="price">16.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Power%20Bowl%2016.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Muscle Steak Boeuf Patate Douce Brocoli Protéine"><img src="https://images.unsplash.com/photo-1558030006-450675393462?w=400&h=300&fit=crop" alt="Muscle Steak"><div class="menu-card-content"><h4>Muscle Steak <span class="proteine-badge">52g Protéine</span></h4><p class="description">Steak de bœuf 200g, patate douce, brocoli</p><p class="price">19.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Muscle%20Steak%2019.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Salmon Force Saumon Quinoa Épinards Oméga 3"><img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400&h=300&fit=crop" alt="Salmon Force"><div class="menu-card-content"><h4>Salmon Force <span class="proteine-badge">40g Protéine</span></h4><p class="description">Saumon grillé, quinoa, épinards frais</p><p class="price">18.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Salmon%20Force%2018.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Chicken Pump Blanc Poulet Patate Douce Haricots Verts"><img src="R11.jpg" alt="Photo de Garba" class="image-plat"><div class="menu-card-content"><h4>Chicken Pump <span class="proteine-badge">38g Protéine</span></h4><p class="description">Blanc de poulet, patate douce, haricots verts</p><p class="price">15.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Chicken%20Pump%2015.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Egg Power Omelette Blanc d'œuf Fromage Légumes"><img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=400&h=300&fit=crop" alt="Egg Power"><div class="menu-card-content"><h4>Egg Power <span class="proteine-badge">35g Protéine</span></h4><p class="description">Omelette blancs d'œufs, fromage, légumes</p><p class="price">12.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Egg%20Power%2012.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Tuna Power Thon Frais Riz Complet Maïs Olives"><img src="R9.jpg" alt="Photo de Garba" class="image-plat"><div class="menu-card-content"><h4>Tuna Power <span class="proteine-badge">42g Protéine</span></h4><p class="description">Thon frais, riz complet, maïs, olives</p><p class="price">17.50 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Tuna%20Power%2017.50€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+        </div></div>
+
+        <!-- ==================== PLATS ÉNERGÉTIQUES ==================== -->
+        <div class="menu-category"><h3><i class="fas fa-bolt"></i> ⚡ Plats Énergétiques - Boost & Endurance</h3><div class="menu-grid">
+
+            <div class="menu-card" data-name="Energy Bowl Banane Avoine Miel Fruits Secs"><img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=400&h=300&fit=crop" alt="Energy Bowl"><div class="menu-card-content"><h4>Energy Bowl <span class="energy-badge">Énergie</span></h4><p class="description">Banane, flocons d'avoine, miel, fruits secs</p><p class="price">11.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Energy%20Bowl%2011.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Runner Pasta Pâtes Complètes Poulet Légumes"><img src="R12.jpg" alt="Photo de Garba" class="image-plat"><div class="menu-card-content"><h4>Runner Pasta <span class="energy-badge">Endurance</span></h4><p class="description">Pâtes complètes, poulet, légumes grillés</p><p class="price">14.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Runner%20Pasta%2014.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Athlete Rice Riz Basmati Poulet Curry Légumes"><img src="https://images.unsplash.com/photo-1559314809-0d155014e29e?w=400&h=300&fit=crop" alt="Athlete Rice"><div class="menu-card-content"><h4>Athlete Rice <span class="energy-badge">Endurance</span></h4><p class="description">Riz basmati, poulet curry, légumes vapeur</p><p class="price">15.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Athlete%20Rice%2015.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Vegan Power Buddha Bowl Légumineuses Tofu Avocat"><img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop" alt="Vegan Power"><div class="menu-card-content"><h4>Vegan Power <span class="veggie-badge">Végan</span></h4><p class="description">Buddha bowl, légumineuses, tofu, avocat</p><p class="price">14.50 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Vegan%20Power%2014.50€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Recovery Bowl Saumon Avocat Riz Sushi Énergie"><img src="https://images.unsplash.com/photo-1553621042-f6e147245754?w=400&h=300&fit=crop" alt="Recovery Bowl"><div class="menu-card-content"><h4>Recovery Bowl <span class="energy-badge">Récupération</span></h4><p class="description">Saumon frais, avocat, riz sushi, edamame</p><p class="price">17.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Recovery%20Bowl%2017.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+            <div class="menu-card" data-name="Fit Wrap Poulet Avocat Salade Tortilla"><img src="https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=400&h=300&fit=crop" alt="Fit Wrap"><div class="menu-card-content"><h4>Fit Wrap <span class="energy-badge">Light</span></h4><p class="description">Wrap poulet grillé, avocat, salade fraîche</p><p class="price">12.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Fit%20Wrap%2012.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+
+        </div></div>
+
+        <!-- ==================== BOISSONS SPORTIVES ==================== -->
+        <div class="menu-category"><h3><i class="fas fa-glass-water"></i> 🥤 Boissons Sportives & Smoothies</h3><div class="menu-grid">
+            <div class="menu-card" data-name="Protein Shake Whey Banane Lait Amande"><img src="https://images.unsplash.com/photo-1594489428504-5c0c480a15fd?w=400&h=300&fit=crop" alt="Protein Shake"><div class="menu-card-content"><h4>Protein Shake <span class="proteine-badge">30g Protéine</span></h4><p class="description">Whey protéine, banane, lait d'amande</p><p class="price">7.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Protein%20Shake%207.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+            <div class="menu-card" data-name="Smoothie Énergie Fruits Rouges Avoine Miel"><img src="https://images.unsplash.com/photo-1505252585461-04db1eb84625?w=400&h=300&fit=crop" alt="Smoothie Énergie"><div class="menu-card-content"><h4>Smoothie Énergie <span class="energy-badge">Boost</span></h4><p class="description">Fruits rouges, avoine, miel, yaourt grec</p><p class="price">6.50 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Smoothie%20Énergie%206.50€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+            <div class="menu-card" data-name="Green Detox Smoothie Épinard Pomme Gingembre"><img src="https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=400&h=300&fit=crop" alt="Green Detox"><div class="menu-card-content"><h4>Green Detox <span class="fresh-badge">Détox</span></h4><p class="description">Épinard, pomme, gingembre, citron</p><p class="price">5.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Green%20Detox%205.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+            <div class="menu-card" data-name="BCAA Drink Citron Pastèque Hydratation"><img src="https://images.unsplash.com/photo-1523371054106-bbf80586c38c?w=400&h=300&fit=crop" alt="BCAA Drink"><div class="menu-card-content"><h4>BCAA Drink <span class="fresh-badge">Hydratation</span></h4><p class="description">Boisson BCAA, citron, pastèque</p><p class="price">5.50 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=BCAA%20Drink%205.50€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+            <div class="menu-card" data-name="Eau Minérale Fraîche Bouteille"><img src="https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=400&h=300&fit=crop" alt="Eau"><div class="menu-card-content"><h4>Eau Minérale <span class="fresh-badge">Fraîche</span></h4><p class="price">2.00 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Eau%202.00€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+        </div></div>
+
+        <!-- ==================== SNACKS SPORTIFS ==================== -->
+        <div class="menu-category"><h3><i class="fas fa-cookie"></i> 🍪 Snacks & Desserts Sportifs</h3><div class="menu-grid">
+            <div class="menu-card" data-name="Protein Bar Chocolat Noisette Whey"><img src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=400&h=300&fit=crop" alt="Protein Bar"><div class="menu-card-content"><h4>Protein Bar <span class="proteine-badge">20g Protéine</span></h4><p class="description">Barre protéinée chocolat, noisette, whey</p><p class="price">4.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Protein%20Bar%204.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+            <div class="menu-card" data-name="Energy Balls Dattes Noix Coco Cacao"><img src="R12.jpg" alt="Photo de Garba" class="image-plat"><div class="menu-card-content"><h4>Energy Balls <span class="energy-badge">Énergie</span></h4><p class="description">Boulettes dattes, noix, coco, cacao</p><p class="price">5.50 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Energy%20Balls%205.50€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+            <div class="menu-card" data-name="Pancakes Protéinés Sirop Érable Fruits"><img src="R15.jpg" alt="Photo de Garba" class="image-plat"><div class="menu-card-content"><h4>Pancakes Protéinés <span class="proteine-badge">25g Protéine</span></h4><p class="description">Pancakes protéinés, sirop érable, fruits</p><p class="price">8.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Pancakes%20Protéinés%208.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+            <div class="menu-card" data-name="Yaourt Grec Granola Miel Fruits Rouges"><img src="https://images.unsplash.com/photo-1488900128323-21503983a07e?w=400&h=300&fit=crop" alt="Yaourt Grec"><div class="menu-card-content"><h4>Yaourt Grec <span class="proteine-badge">15g Protéine</span></h4><p class="description">Yaourt grec, granola, miel, fruits rouges</p><p class="price">6.90 €</p><div class="card-buttons"><a href="https://wa.me/24107773881?text=Yaourt%20Grec%206.90€" class="order-btn" target="_blank"><i class="fab fa-whatsapp"></i></a><a href="https://www.sportifood.com" target="_blank" class="buy-btn"><i class="fas fa-shopping-cart"></i></a></div></div></div>
+        </div></div>
+    </section>
+
+    <section id="gallery" class="gallery">
+        <h2><i class="fas fa-dumbbell"></i> Galerie</h2>
+        <div class="gallery-grid">
+            <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=400&h=300&fit=crop" alt="Sportif">
+            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop" alt="Plat sportif">
+            <img src="https://images.unsplash.com/photo-1594489428504-5c0c480a15fd?w=400&h=300&fit=crop" alt="Smoothie">
+            <img src="https://images.unsplash.com/photo-1550572017-4fcdbb59cc32?w=400&h=300&fit=crop" alt="Suppléments">
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <div class="contact-container">
+            <div class="contact-info">
+                <h2><i class="fas fa-dumbbell"></i> Contactez-Nous</h2>
+                <p>Commandez vos plats et suppléments en ligne</p>
+                <div class="contact-details">
+                    <p><i class="fas fa-map-marker-alt"></i> 123 Avenue des Sportifs, 75008 Paris</p>
+                    <p><i class="fas fa-phone"></i> +33 1 23 45 67 89</p>
+                    <p><i class="fab fa-whatsapp"></i> +241 07 77 38 81</p>
+                    <p><i class="fas fa-envelope"></i> info@sportifood.fr</p>
+                    <p><i class="fas fa-globe"></i> www.sportifood.com</p>
+                    <p><i class="fas fa-clock"></i> Lun-Sam: 7h00 - 23h00</p>
+                </div>
+                <div class="contact-buttons">
+                    <a href="https://www.sportifood.com" target="_blank" class="shop-contact-btn"><i class="fas fa-shopping-cart"></i> Commander en Ligne</a>
+                    <a href="https://wa.me/24107773881" class="whatsapp-contact-btn" target="_blank"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                </div>
+            </div>
+            <form class="contact-form" id="contactForm">
+                <input type="text" placeholder="Votre nom" required>
+                <input type="email" placeholder="Votre email" required>
+                <input type="tel" placeholder="Votre téléphone">
+                <textarea placeholder="Votre message..." required></textarea>
+                <button type="submit">Envoyer le message</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-slogan"><i class="fas fa-dumbbell"></i> "Un plat, une nouvelle énergie"</div>
+        <div class="footer-links"><a href="https://www.sportifood.com" target="_blank"><i class="fas fa-shopping-bag"></i> www.sportifood.com</a></div>
+        <div class="social-links">
+            <a href="#"><i class="fab fa-facebook"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-tiktok"></i></a>
+            <a href="https://wa.me/24107773881" target="_blank"><i class="fab fa-whatsapp"></i></a>
+            <a href="https://www.sportifood.com" target="_blank"><i class="fas fa-shopping-bag"></i></a>
+        </div>
+        <p>&copy; 2024 SPORTIFOOD - Nutrition Sportive. Tous droits réservés.</p>
+        <p style="color:#f39c12;"><i class="fas fa-shopping-cart"></i> Boutique : www.sportifood.com</p>
+        <p><i class="fab fa-whatsapp"></i> WhatsApp : +241 07 77 38 81</p>
+    </footer>
+
+    <script>
+        function toggleMenu() { document.getElementById('navLinks').classList.toggle('active'); }
+        function searchMenu() {
+            var term = document.getElementById('searchInput').value.toLowerCase().trim();
+            var cards = document.querySelectorAll('.menu-card');
+            var cats = document.querySelectorAll('.menu-category');
+            var noRes = document.getElementById('noResults');
+            var count = 0;
+            cards.forEach(function(c) {
+                var d = (c.getAttribute('data-name') || '').toLowerCase();
+                var t = (c.querySelector('h4') ? c.querySelector('h4').textContent : '').toLowerCase();
+                var desc = (c.querySelector('.description') ? c.querySelector('.description').textContent : '').toLowerCase();
+                if (term === '' || d.indexOf(term) > -1 || t.indexOf(term) > -1 || desc.indexOf(term) > -1) {
+                    c.classList.remove('hidden'); count++;
+                } else { c.classList.add('hidden'); }
+            });
+            cats.forEach(function(cat) {
+                var v = cat.querySelectorAll('.menu-card:not(.hidden)');
+                cat.style.display = v.length === 0 ? 'none' : 'block';
+            });
+            noRes.style.display = (count === 0 && term !== '') ? 'block' : 'none';
+            if (term === '') cats.forEach(function(cat) { cat.style.display = 'block'; });
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.nav-links a').forEach(function(l) { l.addEventListener('click', function() { document.getElementById('navLinks').classList.remove('active'); }); });
+            document.querySelectorAll('a[href^="#"]').forEach(function(a) { a.addEventListener('click', function(e) { e.preventDefault(); var t = document.querySelector(this.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }); });
+            var si = document.getElementById('searchInput');
+            if (si) { si.addEventListener('input', searchMenu); si.addEventListener('keypress', function(e) { if (e.key === 'Enter') searchMenu(); }); }
+            var cf = document.getElementById('contactForm');
+            if (cf) { cf.addEventListener('submit', function(e) { e.preventDefault(); alert('Message envoyé !\nBoutique : www.sportifood.com\nWhatsApp : +241 07 77 38 81'); cf.reset(); }); }
+        });
+        window.addEventListener('scroll', function() {
+            var n = document.querySelector('nav');
+            if (n) { n.style.background = window.scrollY > 50 ? 'rgba(26,26,26,0.95)' : 'linear-gradient(135deg, #1a1a1a, #2c3e50)'; }
+        });
+    </script>
+</body>
+</html>
